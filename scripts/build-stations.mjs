@@ -166,7 +166,8 @@ for (const st of config) {
       console.log(`  model ${file}: 三角形=${m.tris} ポリゴン=${data.polygons.length} 地表=${m.groundZ.toFixed(1)}m 床の中央値=${m.baseY.toFixed(1)}m 名前=${data.names.join(",") || "-"}`);
       if (src.pois) {
         const n = (k) => pois.filter((p) => p.kind === k).length;
-        console.log(`  目印: 出入口=${n("entrance")} 改札=${n("gate")} お店=${n("shop")}`);
+        console.log(`  目印: 出入口=${n("entrance")} 改札=${n("gate")} お店=${n("shop")} 建物=${n("landmark")}`);
+        console.log(`    建物: ${pois.filter((p) => p.kind === "landmark").map((p) => p.name).join(", ") || "-"}`);
       }
     }
   }

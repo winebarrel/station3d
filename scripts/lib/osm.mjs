@@ -2,15 +2,21 @@
 //   出入口（地下鉄・駅の出入口）: モデルの範囲の近くにあるもの。地表（y = 0）に置く
 //   改札                       : 床の真上にあるもの。地下の階があればその階、階が無ければいちばん上の床に置く
 //   お店                       : 地下の階（level < 0）が付いていて、床の真上にあるもの
+//   建物（駅・商業施設）       : モデルの範囲の近くにある駅（鉄道会社ごと）と、駅ビル・百貨店・地下街などの商業施設。
+//                                方向の目安として地表に置く。地下の階が付いた地下街で、床の真上にあればその床に置く
 // OSM の地下のお店は階が付いていないものが多い。地上の店と区別できないので、階が無いお店は使わない。
 import fs from "node:fs";
 
 const ENTRANCE_MARGIN_M = 20; // モデルの範囲からこれだけ外れた出入口まで使う
+const LANDMARK_MARGIN_M = 100; // 建物はこれだけ外れたものまで使う（大きな建物は中心が範囲の外に出やすい）
+const SAME_LANDMARK_M = 100; // 同じ名前の建物がこれより近ければ 1 つにする（建物の輪郭と点の両方がある等）
 const SAME_FLOOR_M = 2.5; // 床の高さの差がこれ以下なら同じ階とみなす
 const SAME_PLACE_M = 30; // 同じ種類・同じ名前の目印がこれより近ければ 1 つにする
 
 const isEntrance = (t) => t.railway === "subway_entrance" || t.railway === "train_station_entrance";
 const isGate = (t) => t.amenity === "ticket_validator";
+const isStation = (t) => t.railway === "station" || t.public_transport === "station";
+const isLandmarkBuilding = (t) => t.shop === "mall" || t.shop === "department_store";
 const isShop = (t) => !!t.shop || (t.amenity && !["ticket_validator", "bicycle_parking", "parking", "vending_machine", "atm", "telephone", "toilets"].includes(t.amenity));
 
 /** OSM の level（"-1", "-1;0" など）のうち、いちばん低い階。無ければ null */
@@ -28,6 +34,15 @@ function inside(x, y, ring) {
   return c;
 }
 
+// 駅は鉄道会社ごとに点があり、名前はどれも「池袋」なので、会社名を添える
+// 会社名が日本語でないもの（入力の誤りと思われる "Tojoouter" など）は付けない
+function stationName(t) {
+  const base = t["name:ja"] || t.name;
+  const name = base.endsWith("駅") ? base : `${base}駅`;
+  const op = t.operator && /[^\x00-\x7f]/.test(t.operator) ? t.operator.split(";").join("・") : null;
+  return op ? `${name}（${op}）` : name;
+}
+
 // 地下鉄の出入口は番号で呼ぶ。名前は「池袋駅28」「渋谷駅」のように駅名が入っているだけのことが多い
 function entranceName(t) {
   if (t.railway === "train_station_entrance") return t.name;
@@ -39,7 +54,7 @@ function entranceName(t) {
  * @param file Overpass API の JSON
  * @param plateau readPlateau() の結果
  * @param toLocal [lon, lat, h] → glb のローカル座標 [x, y, z]（y = 地表からの高さ）
- * @returns {{ kind: "entrance"|"gate"|"shop", name: string, position: number[] }[]}
+ * @returns {{ kind: "entrance"|"gate"|"shop"|"landmark", name: string, position: number[] }[]}
  */
 export function readOsmPois(file, plateau, toLocal) {
   const elements = JSON.parse(fs.readFileSync(file, "utf8")).elements;
@@ -72,7 +87,11 @@ export function readOsmPois(file, plateau, toLocal) {
   const b = plateau.bbox;
   const mLat = ENTRANCE_MARGIN_M / 110574;
   const mLon = ENTRANCE_MARGIN_M / (111320 * Math.cos((((b.minLat + b.maxLat) / 2) * Math.PI) / 180));
-  const nearModel = (lon, lat) => lon >= b.minLon - mLon && lon <= b.maxLon + mLon && lat >= b.minLat - mLat && lat <= b.maxLat + mLat;
+  const near = (lon, lat, m) => {
+    const dLat = m / 110574, dLon = (m / ENTRANCE_MARGIN_M) * mLon;
+    return lon >= b.minLon - dLon && lon <= b.maxLon + dLon && lat >= b.minLat - dLat && lat <= b.maxLat + dLat;
+  };
+  const nearModel = (lon, lat) => near(lon, lat, ENTRANCE_MARGIN_M);
 
   const pois = [];
   for (const e of elements) {
@@ -82,6 +101,13 @@ export function readOsmPois(file, plateau, toLocal) {
     let poi = null;
     if (isEntrance(t)) {
       if (nearModel(lon, lat)) poi = { kind: "entrance", name: entranceName(t), h: null };
+    } else if (isStation(t) || isLandmarkBuilding(t)) {
+      if (!near(lon, lat, LANDMARK_MARGIN_M)) continue;
+      const lv = lowestLevel(t);
+      // 地下の階だけが付いたもの（地下街）は、床の真上なら床に置く。地上の階もある建物（109 など）は地表
+      const underground = lv !== null && lv < 0 && String(t.level).split(";").every((x) => Number(x) < 0);
+      const hs = underground ? floorHeightsAt(lon, lat) : [];
+      poi = { kind: "landmark", name: isStation(t) ? stationName(t) : t["name:ja"] || t.name, h: hs.length ? hs[0] : null };
     } else if (isGate(t) || isShop(t)) {
       const lv = lowestLevel(t);
       const hs = floorHeightsAt(lon, lat);
@@ -94,7 +120,8 @@ export function readOsmPois(file, plateau, toLocal) {
     if (!poi) continue;
     const [x, y, z] = toLocal([lon, lat, poi.h ?? 0]);
     // 同じ名前の目印が近くにあるもの（改札の両端、ノードと建物の両方など）は 1 つにする
-    if (pois.some((p) => p.kind === poi.kind && p.name === poi.name && Math.hypot(p.position[0] - x, p.position[2] - z) < SAME_PLACE_M)) continue;
+    const same = poi.kind === "landmark" ? SAME_LANDMARK_M : SAME_PLACE_M;
+    if (pois.some((p) => p.kind === poi.kind && p.name === poi.name && Math.hypot(p.position[0] - x, p.position[2] - z) < same)) continue;
     pois.push({ kind: poi.kind, name: poi.name, position: [x, poi.h === null ? 0 : y, z] });
   }
   return pois;

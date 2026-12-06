@@ -49,8 +49,11 @@ const POI_STYLES: Record<Poi["kind"], Style> = {
   entrance: { color: 0x4dd0e1, height: 0, label: "出入口 (OSM)" },
   gate: { color: 0xff4d6d, height: 0, label: "改札 (OSM)" },
   shop: { color: 0xe08a6f, height: 0, label: "お店 (OSM)" },
+  // 駅・商業施設の建物。方向の目安なので、ほかの目印より高く立てる
+  landmark: { color: 0xb388ff, height: 0, label: "駅・建物 (OSM)" },
 };
 const PIN_HEIGHT = 3; // 床から目印の玉までの高さ（m）
+const pinHeight = (kind: Poi["kind"]) => (kind === "landmark" ? 10 : PIN_HEIGHT);
 const spaceStyle = (c: string) => SPACE_STYLES[c] ?? SPACE_STYLES.other;
 export const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 
@@ -281,16 +284,17 @@ function addPois(pois: Poi[], group: THREE.Group, materials: THREE.Material[], l
     const items = [];
     for (const p of list) {
       const [x, y, z] = p.position;
-      const head = new THREE.SphereGeometry(1, 12, 8);
-      head.translate(x, y + PIN_HEIGHT, z);
-      const stick = new THREE.CylinderGeometry(0.15, 0.15, PIN_HEIGHT, 6);
-      stick.translate(x, y + PIN_HEIGHT / 2, z);
+      const ph = pinHeight(kind);
+      const head = new THREE.SphereGeometry(kind === "landmark" ? 1.6 : 1, 12, 8);
+      head.translate(x, y + ph, z);
+      const stick = new THREE.CylinderGeometry(0.15, 0.15, ph, 6);
+      stick.translate(x, y + ph / 2, z);
       const geo = mergeGeometries([nonIndexed(head), nonIndexed(stick)], false)!;
       head.dispose();
       stick.dispose();
       items.push({ geo, name: p.name, label: st.label });
       const label = makeLabel(p.name);
-      label.position.set(x, y + PIN_HEIGHT + 2, z);
+      label.position.set(x, y + ph + 2, z);
       group.add(label);
       labels.push(label);
     }

@@ -31,7 +31,7 @@ export interface Floor {
 
 /** モデルに重ねる目印（OpenStreetMap 由来） */
 export interface Poi {
-  kind: "entrance" | "gate" | "shop";
+  kind: "entrance" | "gate" | "shop" | "landmark";
   name: string;
   /** glb と同じローカル座標 [x=東, y=地表からの高さ, z=南]（m） */
   position: [number, number, number];
