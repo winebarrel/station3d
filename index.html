@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>駅構内 3D ビューア</title>
+    <link rel="stylesheet" href="/src/app/style.css" />
+  </head>
+  <body>
+    <div id="viewer"></div>
+    <aside id="panel">
+      <div class="panel-head">
+        <h1>駅構内 3D</h1>
+        <select id="station" aria-label="駅"></select>
+        <button id="panel-toggle" type="button" aria-expanded="false" aria-controls="more">設定</button>
+      </div>
+      <p id="note" hidden></p>
+      <div id="floors"></div>
+      <div id="more">
+        <label id="spread-row">階の間隔 <input id="spread" type="range" min="1" max="5" step="0.1" value="2.5" /></label>
+        <label><input id="labels" type="checkbox" checked /> 名称を表示（階を選んだとき）</label>
+        <label id="ceiling-row"><input id="ceiling" type="checkbox" /> 天井・外殻を表示</label>
+        <div id="legend"></div>
+        <p class="hint">
+          <span class="hint-mouse">ドラッグ: 回転 / 右ドラッグ: 移動 / ホイール: ズーム / ポイント: 名前</span>
+          <span class="hint-touch">1本指: 回転 / 2本指: 移動・ズーム / タップ: 名前</span>
+        </p>
+      </div>
+      <footer>
+        <div id="attribution"></div>
+        <p class="disclaimer"><span class="disclaimer-text">本サイトは国土交通省が作成・運営するものではありません。表示は元データの作成時点のもので、現在の構内と異なる場合があります。</span><a href="/credits" target="_blank">クレジット・ライセンス</a></p>
+      </footer>
+    </aside>
+    <div id="loading" hidden>読み込み中…</div>
+    <div id="tooltip" hidden></div>
+    <script type="module" src="/src/app/main.ts"></script>
+  </body>
+</html>
