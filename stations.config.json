@@ -11,6 +11,10 @@
         "path": "data-src/raw/plateau/toshima_53394576_ubld.gml",
         "pois": {
           "path": "data-src/raw/osm/ikebukuro.json",
+          "overrides": {
+            "node/7093641218": { "name": "池袋駅（東武鉄道）", "note": "operator が Tojoouter（東上線）になっている東武の駅" },
+            "node/1955937785": { "kind": "landmark", "note": "shop=supermarket で登録されている百貨店" }
+          },
           "credit": {
             "notice": "© OpenStreetMap contributors",
             "title": "OpenStreetMap",

@@ -56,7 +56,9 @@ function entranceName(t) {
  * @param toLocal [lon, lat, h] → glb のローカル座標 [x, y, z]（y = 地表からの高さ）
  * @returns {{ kind: "entrance"|"gate"|"shop"|"landmark", name: string, position: number[] }[]}
  */
-export function readOsmPois(file, plateau, toLocal) {
+export function readOsmPois(file, plateau, toLocal, overrides = {}) {
+  // overrides: OSM のタグが誤っているか足りないものを、要素ごとに直す（"node/123": { name, kind }）。
+  //   name: 表示名を置き換える / kind: "landmark" なら建物の目印として扱う
   const elements = JSON.parse(fs.readFileSync(file, "utf8")).elements;
 
   // 床の面（水平な ring）を [経度, 緯度] の外周と高さにする
@@ -98,8 +100,11 @@ export function readOsmPois(file, plateau, toLocal) {
     const t = e.tags ?? {};
     const lon = e.lon ?? e.center?.lon, lat = e.lat ?? e.center?.lat;
     if (lon == null || !t.name) continue;
+    const fix = overrides[`${e.type}/${e.id}`];
     let poi = null;
-    if (isEntrance(t)) {
+    if (fix?.kind === "landmark") {
+      poi = { kind: "landmark", name: fix.name ?? t["name:ja"] ?? t.name, h: null };
+    } else if (isEntrance(t)) {
       if (nearModel(lon, lat)) poi = { kind: "entrance", name: entranceName(t), h: null };
     } else if (isStation(t) || isLandmarkBuilding(t)) {
       if (!near(lon, lat, LANDMARK_MARGIN_M)) continue;
@@ -107,7 +112,7 @@ export function readOsmPois(file, plateau, toLocal) {
       // 地下の階だけが付いたもの（地下街）は、床の真上なら床に置く。地上の階もある建物（109 など）は地表
       const underground = lv !== null && lv < 0 && String(t.level).split(";").every((x) => Number(x) < 0);
       const hs = underground ? floorHeightsAt(lon, lat) : [];
-      poi = { kind: "landmark", name: isStation(t) ? stationName(t) : t["name:ja"] || t.name, h: hs.length ? hs[0] : null };
+      poi = { kind: "landmark", name: fix?.name ?? (isStation(t) ? stationName(t) : t["name:ja"] || t.name), h: hs.length ? hs[0] : null };
     } else if (isGate(t) || isShop(t)) {
       const lv = lowestLevel(t);
       const hs = floorHeightsAt(lon, lat);
