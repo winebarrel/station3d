@@ -1,0 +1,24 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # テストは .ts を node でそのまま実行する（型の除去が既定で有効な Node 23.6 以降が必要）
+          node-version: 25
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # 型チェック（tsc）とビルド
+      - run: npm run build
