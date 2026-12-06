@@ -1,0 +1,136 @@
+[
+  {
+    "id": "ikebukuro",
+    "name": "池袋駅",
+    "note": "PLATEAU の地下街モデル（B1 地下通路）のみ。ホームや駅舎は含まない",
+    "sources": [
+      {
+        "type": "plateau",
+        "id": "b1",
+        "label": "B1 地下通路",
+        "path": "data-src/raw/plateau/toshima_53394576_ubld.gml",
+        "pois": {
+          "path": "data-src/raw/osm/ikebukuro.json",
+          "credit": {
+            "notice": "© OpenStreetMap contributors",
+            "title": "OpenStreetMap",
+            "publisher": "OpenStreetMap contributors",
+            "url": "https://www.openstreetmap.org/copyright",
+            "license": "Open Database License (ODbL) 1.0",
+            "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+          }
+        },
+        "credit": {
+          "title": "3D都市モデル（Project PLATEAU）豊島区（2025年度）",
+          "publisher": "国土交通省",
+          "url": "https://www.geospatial.jp/ckan/dataset/plateau-13116-toshima-ku-2025",
+          "license": "PLATEAU Site Policy（公共データ利用規約（第1.0版）準拠、CC BY 4.0 互換）",
+          "licenseUrl": "https://www.mlit.go.jp/plateau/site-policy/"
+        }
+      }
+    ]
+  },
+  {
+    "id": "shinjuku",
+    "name": "新宿駅",
+    "sources": [
+      {
+        "type": "indoor",
+        "path": "data-src/raw/indoor-shinjuku/x",
+        "names": {
+          "path": "data-src/raw/osm/shinjuku.json",
+          "credit": {
+            "notice": "© OpenStreetMap contributors",
+            "title": "OpenStreetMap",
+            "publisher": "OpenStreetMap contributors",
+            "url": "https://www.openstreetmap.org/copyright",
+            "license": "Open Database License (ODbL) 1.0",
+            "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+          }
+        },
+        "credit": {
+          "source": "国土交通省 高精度測位社会プロジェクト",
+          "title": "新宿駅周辺屋内地図データ",
+          "publisher": "国土交通省",
+          "url": "https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2",
+          "license": "政府標準利用規約（第2.0版）準拠、CC BY 4.0 互換",
+          "licenseUrl": "https://www.geospatial.jp/ckan/dataset/mlit-indoor-shinjuku-r2"
+        }
+      }
+    ]
+  },
+  {
+    "id": "shibuya",
+    "name": "渋谷駅",
+    "note": "PLATEAU の地下街モデル（渋谷駅周辺エリア B1〜B3）のみ。ホームや駅舎は含まない",
+    "sources": [
+      {
+        "type": "plateau",
+        "id": "underground",
+        "label": "B1〜B3 地下",
+        "path": "data-src/raw/plateau/shibuya_53393596_ubld.gml",
+        "pois": {
+          "path": "data-src/raw/osm/shibuya.json",
+          "credit": {
+            "notice": "© OpenStreetMap contributors",
+            "title": "OpenStreetMap",
+            "publisher": "OpenStreetMap contributors",
+            "url": "https://www.openstreetmap.org/copyright",
+            "license": "Open Database License (ODbL) 1.0",
+            "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+          }
+        },
+        "credit": {
+          "title": "3D都市モデル（Project PLATEAU）渋谷区（2025年度）",
+          "publisher": "国土交通省",
+          "url": "https://www.geospatial.jp/ckan/dataset/plateau-13113-shibuya-ku-2025",
+          "license": "PLATEAU Site Policy（公共データ利用規約（第1.0版）準拠、CC BY 4.0 互換）",
+          "licenseUrl": "https://www.mlit.go.jp/plateau/site-policy/"
+        }
+      }
+    ]
+  },
+  {
+    "id": "tokyo",
+    "name": "東京駅",
+    "sources": [
+      {
+        "type": "indoor",
+        "path": "data-src/raw/indoor-tokyo/x",
+        "names": {
+          "path": "data-src/raw/osm/tokyo.json",
+          "credit": {
+            "notice": "© OpenStreetMap contributors",
+            "title": "OpenStreetMap",
+            "publisher": "OpenStreetMap contributors",
+            "url": "https://www.openstreetmap.org/copyright",
+            "license": "Open Database License (ODbL) 1.0",
+            "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/"
+          }
+        },
+        "credit": {
+          "source": "国土交通省 高精度測位社会プロジェクト",
+          "title": "東京駅周辺屋内地図データ",
+          "publisher": "国土交通省",
+          "url": "https://www.geospatial.jp/ckan/dataset/mlit-indoor-tokyo-r2",
+          "license": "政府標準利用規約（第2.0版）準拠、CC BY 4.0 互換",
+          "licenseUrl": "https://www.geospatial.jp/ckan/dataset/mlit-indoor-tokyo-r2"
+        }
+      },
+      {
+        "type": "plateau",
+        "id": "plateau-b1",
+        "label": "B1 地下通路 (PLATEAU)",
+        "alignLevel": -1,
+        "path": "data-src/raw/plateau/chiyoda_53394611_ubld.gml",
+        "credit": {
+          "title": "3D都市モデル（Project PLATEAU）千代田区（2025年度）",
+          "publisher": "国土交通省",
+          "url": "https://www.geospatial.jp/ckan/dataset/plateau-13101-chiyoda-ku-2025",
+          "license": "PLATEAU Site Policy（公共データ利用規約（第1.0版）準拠、CC BY 4.0 互換）",
+          "licenseUrl": "https://www.mlit.go.jp/plateau/site-policy/"
+        }
+      }
+    ]
+  }
+]

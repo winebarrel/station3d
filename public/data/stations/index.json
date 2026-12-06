@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ikebukuro",
+    "name": "池袋駅",
+    "note": "PLATEAU の地下街モデル（B1 地下通路）のみ。ホームや駅舎は含まない"
+  },
+  {
+    "id": "shinjuku",
+    "name": "新宿駅",
+    "note": null
+  },
+  {
+    "id": "shibuya",
+    "name": "渋谷駅",
+    "note": "PLATEAU の地下街モデル（渋谷駅周辺エリア B1〜B3）のみ。ホームや駅舎は含まない"
+  },
+  {
+    "id": "tokyo",
+    "name": "東京駅",
+    "note": null
+  }
+]
