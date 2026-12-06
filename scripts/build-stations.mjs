@@ -154,7 +154,7 @@ for (const st of config) {
       const file = `${st.id}${station.models.length ? `-${station.models.length}` : ""}.glb`;
       fs.writeFileSync(path.join(OUT_DIR, file), writeGlb(m.nodes));
       // 目印（OpenStreetMap）。座標は glb と同じ
-      const pois = src.pois ? readOsmPois(src.pois.path, data, m.toLocal) : [];
+      const pois = src.pois ? readOsmPois(src.pois.path, data, m.toLocal, src.pois.overrides) : [];
       station.models.push({
         id: src.id ?? `model${station.models.length}`,
         label: src.label,
